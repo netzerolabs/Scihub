@@ -10,6 +10,8 @@
 - **Báo cáo** có biểu đồ phân bố định dạng toàn kho, độc lập với các chỉ số lưu thông theo kỳ.
 
 ## Kết nối tùy chọn
+ 
+- **[Đồng bộ Zotero trực tiếp](ZOTERO.md)**. Chọn Kết nối → Đồng bộ Zotero. Dùng Web API trên GitHub Pages hoặc bản Desktop qua launch.py trên PC. Lưu thông tin thư mục, trích dẫn, BibTeX và các PDF vào kho trình duyệt.
 
 - **Google Drive cho máy tính**. Chọn thư mục riêng tư đã đồng bộ để ghi bản JSON có cả tệp và vị trí đọc. Ứng dụng không có quyền tự truy cập tài khoản Google. Có thể tải JSON và tải thủ công lên Drive. Kiểm tra đồng bộ trước khi đổi máy.
 - **Google Sheets**. Tại Kết nối, sao chép bảng và dán vào A1 của trang Kho dạng văn bản thuần túy. Nếu bảng ngắn hơn lần trước hãy kiểm tra các hàng cũ còn sót. Sao chép lại A1:K đến hàng cuối để đối chiếu và nhập. Không dùng xuống dòng hoặc tab trong ô. Mã trống tạo bản mới, mã trùng cập nhật 11 cột sau xác nhận. Không xuất thông tin độc giả. Sao lưu JSON trước khi cập nhật. Không có tự đồng bộ.
@@ -23,7 +25,7 @@ HTML5, React và Tailwind CSS cho phòng đọc, kết nối và biểu đồ, J
 
 ## Chạy riêng trên máy Windows
 
-Tải ZIP từ GitHub, giải nén, mở Terminal trong thư mục chứa index.html và chạy `py -m http.server 8765 --bind 127.0.0.1`. Mở http://127.0.0.1:8765 và dùng cố định địa chỉ này. Có thể triển khai các tệp tĩnh lên một tên miền riêng.
+Tải ZIP từ GitHub, giải nén, mở Terminal trong thư mục chứa index.html và chạy `py launch.py`. Mở http://127.0.0.1:8765 và dùng cố định địa chỉ này. Có thể triển khai các tệp tĩnh lên một tên miền riêng.
 
 ## Bảo quản dữ liệu
 

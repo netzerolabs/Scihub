@@ -59,6 +59,9 @@
 .tw-w-28 {
     width: 7rem
 }
+.tw-w-auto {
+    width: auto
+}
 .tw-min-w-0 {
     min-width: 0px
 }

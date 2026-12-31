@@ -1,3 +1,4 @@
+import ZoteroSync from './zotero.jsx'
 import React,{useState} from 'react'
 const api=()=>window.library
 const keys=['id','title','author','type','year','isbn','topic','group','shelf','publisher','lang']
@@ -89,6 +90,7 @@ export default function Connections(){
  }
  return <><h1>Kết nối & lưu trữ</h1><p>Dữ liệu gốc nằm trên máy. Từng lần xuất và nhập do bạn thực hiện.</p>
  {status&&<div role="status" className="tw-sticky tw-top-1 tw-bg-indigo-100 tw-rounded-xl tw-p-4 tw-text-indigo-950">{status}</div>}
+ <ZoteroSync/>
  <fieldset className="tw-border-0 tw-p-0 tw-m-0 tw-min-w-0" disabled={busy}>
  <section><h2>Google Drive · Sao lưu toàn bộ</h2><p>Chọn thư mục của Google Drive cho máy tính. Tệp JSON không mã hóa chứa cả tài liệu và thông tin độc giả. Chỉ chọn thư mục riêng tư.</p>
  <div className="line"><button className="primary" onClick={()=>run(drive)}>Chọn thư mục và sao lưu</button><button onClick={()=>api().go(7)}>Khôi phục JSON</button></div></section>

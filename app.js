@@ -43,7 +43,7 @@ openDB.onsuccess=async()=>{
  render()
 }
 // Commit the metadata and changed attachments atomically, rejecting stale tabs.
-async function save(change,files=[],reset=false){
+async function save(change,files=[],reset=false,silent=false){
  if(!db)throw Error('Kho chưa sẵn sàng')
  const data=JSON.parse(JSON.stringify(state))
  change(data)
@@ -58,7 +58,7 @@ async function save(change,files=[],reset=false){
   for(const [id,f] of files)f?store.put(f,id):store.delete(id)
   store.put(data,'state')
  }
- await done;state=data;modal.close();render();toast('Đã lưu trên trình duyệt này')
+ await done;state=data;if(silent)return;modal.close();render();toast('Đã lưu trên trình duyệt này')
 }
 function toast(msg){clearTimeout(notice);$('#toast').textContent=msg;notice=setTimeout(()=>$('#toast').textContent='',3500)}
 function error(e){alert(e.message||String(e))}
@@ -151,6 +151,10 @@ function edit(id,person=false){
   const count=Number(d.copies||1),file=d.attachment,remove=d.remove,files=[]
   delete d.copies;delete d.attachment;delete d.remove
   if(!person){
+   if(item.zSource){
+    for(const k of Object.keys(item))if(k.startsWith('z')||k==='doi')d[k]=item[k]
+    if(file.size||remove)d.zLocalFile='yes'
+   }
    if(file.size)d.file=file.name
    else if(!remove&&item.file)d.file=item.file
    if(item.original)d.extra=item.original.filter(([tag])=>!('001 008 020 022 041 082 100 245 250 260 264 300 500 520 650 700 852 980'.split(' ').includes(tag)))
@@ -179,6 +183,7 @@ function edit(id,person=false){
 function info(b){
  const marc=fields(b).map(([t,v])=>t+'  '+v.split(SF).join('$')).join('\n')
  popup(b.title,'<p>'+esc(isbd(b))+'</p>'+row('<b>'+esc(b.id)+'</b>',btn('qr','In tem QR','primary',b.id)+btn('edit','Sửa','',b.id)+btn('single','Xuất .mrc','',b.id)+(readable(b)?btn('read','Đọc','primary',b.id):'')+(b.file?btn('download','Tải '+esc(b.file),'',b.id):''))+
+ (b.zSource?'<details open><summary>Trích dẫn Zotero · '+esc(b.zStyle)+'</summary><p>'+esc(b.zCitation)+'</p><p>'+esc(b.zBib)+'</p><small>DOI '+esc(b.doi||'—')+' · '+esc(b.zSource)+'</small>'+(b.zCitation?btn('citeZ','Sao chép trích dẫn','',b.id):'')+btn('copyZ','Sao chép tài liệu tham khảo','',b.id)+(b.zTex?btn('bibZ','Tải BibTeX','',b.id):'')+'</details>':'')+
  '<div class="grid">'+bookForm.filter(([k])=>b[k]).map(([k,n])=>'<div><small>'+n+'</small>'+esc(b[k])+'</div>').join('')+'</div><details><summary>MARC 21</summary><pre>'+esc(marc)+'</pre></details>')
 }
 function picker(k,label,items,selected=''){
@@ -305,6 +310,13 @@ function output(list){
 }
 function readable(b){return /[.](pdf|epub)$/i.test(b.file||'')}
 async function act(a,id){
+ if(a==='copyZ'||a==='citeZ'){
+  const x=lookup(state.books,id)
+  await navigator.clipboard.writeText(a==='citeZ'?x.zCitation:(x.zBib||x.zCitation||x.title))
+  document.querySelector('dialog [data-a='+a+']').textContent='Đã sao chép'
+  return
+ }
+ if(a==='bibZ')return download(new Blob([lookup(state.books,id).zTex],{type:'text/plain'}),id+'.bib')
  if(a==='read')return go(8,'@'+id)
  if(a==='menu')return $('aside').classList.toggle('open')
  if(a==='close')return modal.close()

@@ -3,6 +3,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 import os
+import zotero_bridge
 import webbrowser
 
 PUBLIC = {'/', '/index.html', '/app.js', '/marc.js', '/qr.js', '/style.css', '/books.svg', '/ui.css', '/ui.js', '/pdf.mjs', '/pdf.worker.mjs', '/epub.mjs', '/sw.js'}
@@ -11,6 +12,11 @@ PORT = 8765
 
 class StaticApp(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.mjs': 'text/javascript'}
+    def do_GET(self):
+        if self.path.startswith('/zotero/'):
+            return zotero_bridge.serve(self)
+        return super().do_GET()
+
     def send_head(self):
         if self.headers.get('Host') != f'{HOST}:{PORT}' or urlsplit(self.path).path not in PUBLIC:
             self.send_error(404)

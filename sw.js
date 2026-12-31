@@ -1,6 +1,6 @@
 // Cache only the public application. Never store API responses, files or tokens here.
 const prefix='scihub-ui-'+self.registration.scope+'-'
-const version=prefix+'v2.1'
+const version=prefix+'v2.2'
 const assets=['./','index.html','app.js','marc.js','style.css','ui.css','ui.js','qr.js','books.svg','pdf.mjs','pdf.worker.mjs','epub.mjs']
 const urls=assets.map(path=>new URL(path,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(cache=>cache.addAll(urls))))
