@@ -1,6 +1,25 @@
 # Scihub · Thư viện cá nhân
 
-Ứng dụng web tiếng Việt, chạy trực tiếp bằng HTML, CSS và JavaScript. Không cần máy chủ cơ sở dữ liệu.
+[**Mở ứng dụng**](https://netzerolabs.github.io/Scihub/) · [Tải mã nguồn](https://github.com/netzerolabs/Scihub/archive/refs/heads/main.zip)
+
+## Đọc trên trình duyệt
+
+- Dùng Chrome hoặc Edge mới. Vào **Thêm ấn phẩm**, gắn tệp PDF hoặc EPUB, lưu và chọn **Phòng đọc**. Mỗi bản có mã riêng. Đổi trang hoặc chương bằng nút hoặc nhập số rồi Enter. Vị trí lưu sau khi mở thành công. EPUB hiển thị văn bản, bỏ mã thực thi, hình và bố cục phức tạp. PDF quét ảnh chưa có OCR. Không hỗ trợ DRM.
+- Mở trang lần đầu có mạng, chờ tải xong các tài nguyên rồi thử mở lại khi ngoại tuyến. Service worker chỉ lưu tệp ứng dụng. IndexedDB lưu ấn phẩm, tệp và vị trí. Tính năng trực tuyến cần mạng.
+- **Tra trong sách** tìm theo từ khóa cục bộ, tách đoạn dài tối đa 850 ký tự, ưu tiên khớp cụm từ và số từ khác nhau. Có thể dừng sớm. Chọn số trang để kiểm chứng. Tối đa 5 đoạn và câu hỏi sẽ được gửi qua Edge Function đến OpenAI khi chọn **Hỏi ChatGPT** và xác nhận. Phải cấu hình máy chủ trước. Không nhập API key OpenAI trên trang.
+- **Báo cáo** có biểu đồ phân bố định dạng toàn kho, độc lập với các chỉ số lưu thông theo kỳ.
+
+## Kết nối tùy chọn
+
+- **Google Drive cho máy tính**. Chọn thư mục riêng tư đã đồng bộ để ghi bản JSON có cả tệp và vị trí đọc. Ứng dụng không có quyền tự truy cập tài khoản Google. Có thể tải JSON và tải thủ công lên Drive. Kiểm tra đồng bộ trước khi đổi máy.
+- **Google Sheets**. Tại Kết nối, sao chép bảng và dán vào A1 của trang Kho dạng văn bản thuần túy. Nếu bảng ngắn hơn lần trước hãy kiểm tra các hàng cũ còn sót. Sao chép lại A1:K đến hàng cuối để đối chiếu và nhập. Không dùng xuống dòng hoặc tab trong ô. Mã trống tạo bản mới, mã trùng cập nhật 11 cột sau xác nhận. Không xuất thông tin độc giả. Sao lưu JSON trước khi cập nhật. Không có tự đồng bộ.
+- **Zotero**. Chọn Export Library → CSL JSON, sau đó nhập tệp ở Kết nối. Xuất theo chiều ngược lại bằng nút Xuất CSL JSON. Chuyển những trường thư mục cơ bản, không chuyển PDF, ghi chú hay quan hệ bộ sưu tập. Nhập lần nữa tạo thêm bản.
+- **Supabase**. Đăng nhập bằng tài khoản đã tạo trong dự án Supabase của bạn. Có thể ghi đè bản danh mục của tài khoản hoặc nhập từ đó theo mã. Không đồng bộ tự động. Phiên chỉ lưu trong bộ nhớ. Thông tin AI và Postgres ở [hướng dẫn máy chủ](SUPABASE.md).
+
+## Phát triển
+
+HTML5, React và Tailwind CSS cho phòng đọc, kết nối và biểu đồ, JavaScript thuần cho các nghiệp vụ thư viện có sẵn. Thư viện đã đóng gói trong kho, không tải JavaScript từ CDN. Chạy Node.js 22+, `npm ci`, `npm run build`, `npm test`, sau đó `python launch.py`. Commit cả tệp sinh ra để GitHub Pages phục vụ trực tiếp. Khi đổi danh sách tài nguyên, cập nhật sw.js và launch.py. Xem THIRD-PARTY.txt và QR-LICENSE.txt.
+
 
 ## Chạy riêng trên máy Windows
 

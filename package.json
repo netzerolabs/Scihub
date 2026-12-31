@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "epubjs": "0.3.93",
+    "esbuild": "0.25.12",
+    "pdfjs-dist": "4.10.38",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "3.4.17"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test-marc.cjs"
+  },
+  "private": "true",
+  "overrides": {
+    "@xmldom/xmldom": "0.9.12"
+  }
+}

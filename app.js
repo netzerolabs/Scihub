@@ -20,7 +20,7 @@ const color=i=>'style="--fg:'+colors[i%6].replace(',',';--bg:')+'"'
 const badge=(i,c)=>'<span class="badge" '+color(c)+'>'+icon(i,23)+'</span>'
 const esc=v=>String(v??'').split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;')
 const btn=(key,label,cls='',id='')=>'<button type="button" class="'+cls+'" data-a="'+key+'" data-id="'+esc(id)+'">'+label+'</button>'
-const names=['Tổng quan','Kho ấn phẩm','Tra cứu OPAC','Bộ sưu tập số','Mượn & trả','Độc giả','Báo cáo','Quản lý dữ liệu']
+const names=['Tổng quan','Kho ấn phẩm','Tra cứu OPAC','Bộ sưu tập số','Mượn & trả','Độc giả','Báo cáo','Quản lý dữ liệu','Phòng đọc','Kết nối']
 let page=0,q='',filter='',db,state,notice
 const today=()=>dateAfter(0)
 function dateAfter(days,from=new Date()){
@@ -44,6 +44,7 @@ openDB.onsuccess=async()=>{
 }
 // Commit the metadata and changed attachments atomically, rejecting stale tabs.
 async function save(change,files=[],reset=false){
+ if(!db)throw Error('Kho chưa sẵn sàng')
  const data=JSON.parse(JSON.stringify(state))
  change(data)
  const tx=db.transaction('data','readwrite'),store=tx.objectStore('data')
@@ -53,6 +54,7 @@ async function save(change,files=[],reset=false){
   if((r.result?.rev??0)!==state.rev)return tx.abort()
   data.rev=state.rev+1
   if(reset)store.clear()
+  for(const [id] of files)store.delete('reading:'+id)
   for(const [id,f] of files)f?store.put(f,id):store.delete(id)
   store.put(data,'state')
  }
@@ -68,10 +70,15 @@ const title=(s,actions='')=>row('<h1>'+s+'</h1>',actions)
 const panel=(s,content,actions='')=>'<section>'+row('<h2>'+s+'</h2>',actions)+content+'</section>'
 const pill=(s,w=false)=>'<span class="pill '+(w?'warn':'')+'">'+s+'</span>'
 function render(){
- $('nav').innerHTML=names.map((n,i)=>({0:'<small>THƯ VIỆN</small>',4:'<small>NGHIỆP VỤ</small>',7:'<small>HỆ THỐNG</small>'}[i]||'')+btn('go'+i,icon(i)+n,page===i?'active':'')).join('')
+ window.sciUI?.detach()
+ $('nav').innerHTML=names.map((n,i)=>({0:'<small>THƯ VIỆN</small>',4:'<small>NGHIỆP VỤ</small>',7:'<small>HỆ THỐNG</small>'}[i]||'')+btn('go'+i,icon(i===8?1:i===9?7:i)+n,page===i?'active':'')).join('')
  $('#bell').innerHTML=icon(8)+(state.loans.some(l=>!l.end&&l.due<=today())?'●':'')
  $('#search span').innerHTML=icon(2)
- main.innerHTML=[home,catalog,catalog,catalog,circulation,people,reports,storage][page]()
+ main.innerHTML=[home,catalog,catalog,catalog,circulation,people,reports,storage,()=>'',()=>''][page]()
+ if(page===8||page===9||page===6){
+   const root=document.createElement('div');main.append(root)
+   window.sciUI?.mount(root,page,q)
+ }
  if($('#query'))$('#query').oninput=e=>{q=e.target.value;$('#results').innerHTML=results()}
  if($('#filter'))$('#filter').onchange=e=>{filter=e.target.value;$('#results').innerHTML=results()}
 }
@@ -86,7 +93,7 @@ function home(){
 function booksTable(list){
  return table('Tên ấn phẩm / Tác giả|Mã bản|Loại|Tình trạng|Thao tác',list.map((b,i)=>{
   const l=loan(b.id)
-  return ['<div class="book"><span class="cover" '+color(i)+'>'+icon(1,16)+'</span><div>'+btn('info',esc(b.title),'link',b.id)+'<small>'+esc(b.author||'—')+'</small></div></div>',esc(b.id),esc(b.type),l?pill(l.due<today()?'Quá hạn':'Đang mượn',true):pill('Có sẵn'),'<div class="line">'+btn('qr','QR', '',b.id)+(b.file?btn('download','Tải tệp','',b.id):'')+(page===2?'':btn(l?'return':'borrow',l?'Trả':'Mượn','',b.id))+'</div>']
+  return ['<div class="book"><span class="cover" '+color(i)+'>'+icon(1,16)+'</span><div>'+btn('info',esc(b.title),'link',b.id)+'<small>'+esc(b.author||'—')+'</small></div></div>',esc(b.id),esc(b.type),l?pill(l.due<today()?'Quá hạn':'Đang mượn',true):pill('Có sẵn'),'<div class="line">'+btn('qr','QR', '',b.id)+(readable(b)?btn('read','Đọc','primary',b.id):'')+(b.file?btn('download','Tải tệp','',b.id):'')+(page===2?'':btn(l?'return':'borrow',l?'Trả':'Mượn','',b.id))+'</div>']
  }),'Không có ấn phẩm phù hợp.'+(!state.books.length?'<br>'+btn('edit','+ Thêm ấn phẩm đầu tiên','link'):''))
 }
 function catalog(){
@@ -171,7 +178,7 @@ function edit(id,person=false){
 }
 function info(b){
  const marc=fields(b).map(([t,v])=>t+'  '+v.split(SF).join('$')).join('\n')
- popup(b.title,'<p>'+esc(isbd(b))+'</p>'+row('<b>'+esc(b.id)+'</b>',btn('qr','In tem QR','primary',b.id)+btn('edit','Sửa','',b.id)+btn('single','Xuất .mrc','',b.id)+(b.file?btn('download','Tải '+esc(b.file),'',b.id):''))+
+ popup(b.title,'<p>'+esc(isbd(b))+'</p>'+row('<b>'+esc(b.id)+'</b>',btn('qr','In tem QR','primary',b.id)+btn('edit','Sửa','',b.id)+btn('single','Xuất .mrc','',b.id)+(readable(b)?btn('read','Đọc','primary',b.id):'')+(b.file?btn('download','Tải '+esc(b.file),'',b.id):''))+
  '<div class="grid">'+bookForm.filter(([k])=>b[k]).map(([k,n])=>'<div><small>'+n+'</small>'+esc(b[k])+'</div>').join('')+'</div><details><summary>MARC 21</summary><pre>'+esc(marc)+'</pre></details>')
 }
 function picker(k,label,items,selected=''){
@@ -236,17 +243,22 @@ function storage(){
  return title('Quản lý dữ liệu')+
  panel('Sao lưu cá nhân','<p>Kho chỉ nằm trong hồ sơ trình duyệt tại địa chỉ này. Xóa dữ liệu trang hoặc đóng phiên riêng tư có thể làm mất kho. Tệp JSON chứa cả thông tin độc giả và tệp số, không mã hóa. Hãy cất file ở nơi an toàn.</p>'+btn('backup','Tải bản sao JSON','primary')+' '+btn('restore','Khôi phục từ JSON'))+
  panel('Biên mục và trao đổi','<p>MARC 21 UTF-8 · ISO 2709. Mỗi bản tạo một biểu ghi. Nhập sẽ thêm bản mới với mã riêng. Tệp .mrc không chứa bạn đọc, giao dịch hoặc tệp đính kèm.</p>'+btn('import','Nhập ISO 2709')+' '+btn('export','Xuất ISO 2709'))+
+ panel('Phòng đọc & kết nối',btn('go8','Đọc PDF / EPUB')+' '+btn('go9','Drive, Sheets, Zotero và Supabase'))+
  panel('Tem ấn phẩm','<p>QR và mã vạch Code 128 cùng chứa mã bản. Dùng máy quét như bàn phím trong ô tìm kiếm hoặc khi mượn trả.</p>'+btn('labels','In tất cả tem'))
 }
 function download(blob,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
 const dataURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)})
-async function backup(){
- const snapshot=state,attachments={}
+async function backupBlob(){
+ const snapshot=state,attachments={},marks={}
+ for(const b of snapshot.books.filter(readable))marks[b.id]=await get('reading:'+b.id)
  for(const b of snapshot.books)if(b.file)attachments[b.id]=(await dataURL(await get(b.id))).split(',')[1]
  if((await get('state'))?.rev!==snapshot.rev&&snapshot.rev)throw Error('Kho vừa thay đổi. Tải lại trang và sao lưu lại.')
- download(new Blob([JSON.stringify({format:'scihub-1',snapshot,attachments})],{type:'application/json'}),'Scihub-'+today()+'.json')
+ return new Blob([JSON.stringify({format:'scihub-1',snapshot,attachments,marks})],{type:'application/json'})
+}
+async function backup(){
+ download(await backupBlob(),'Scihub-'+today()+'.json')
 }
 function validate(s){
  const assert=v=>{if(!v)throw Error('Bản sao không hợp lệ')}
@@ -274,20 +286,26 @@ function validate(s){
  for(const v of s.visits)assert(v.start&&(v.end||lookup(s.people,v.person)))
 }
 async function restore(file){
- const {format,snapshot:s,attachments}=JSON.parse(await file.text())
+ const {format,snapshot:s,attachments,marks={}}=JSON.parse(await file.text())
  if(format!=='scihub-1')throw Error('Sai định dạng sao lưu')
  validate(s)
  const files=s.books.filter(b=>b.file).map(b=>{
   if(typeof attachments[b.id]!=='string')throw Error('Thiếu tệp số')
   return [b.id,new Blob([Uint8Array.from(atob(attachments[b.id]),c=>c.charCodeAt(0))])]
  })
+ for(const b of s.books.filter(readable)){
+  const m=marks[b.id]
+  if(m&&Number.isInteger(m.position)&&Number.isInteger(m.total)&&m.position>=1&&m.position<=m.total&&Number.isFinite(m.time))files.push(['reading:'+b.id,m])
+ }
  if(confirm('Thay thế toàn bộ kho hiện tại bằng '+s.books.length+' bản và '+s.people.length+' độc giả?'))await save(d=>{for(const k of ['books','people','visits','loans'])d[k]=s[k]},files,true)
 }
 function output(list){
  if(!list.length)throw Error('Kho trống')
  download(new Blob(list.map(pack),{type:'application/marc'}),'Scihub-'+today()+'.mrc')
 }
+function readable(b){return /[.](pdf|epub)$/i.test(b.file||'')}
 async function act(a,id){
+ if(a==='read')return go(8,'@'+id)
  if(a==='menu')return $('aside').classList.toggle('open')
  if(a==='close')return modal.close()
  if(a==='print')return window.print()
@@ -345,3 +363,13 @@ function exportCatalog(){
  '<script>const fold='+fold.toString()+';document.querySelector("input").oninput=e=>{let n=0;for(const a of document.querySelectorAll("article")){a.hidden=!fold(a.textContent).includes(fold(e.target.value.trim()));if(!a.hidden)n++}document.getElementById("count").textContent=n+" kết quả"}</script></html>'
  download(new Blob([html],{type:'text/html;charset=utf-8'}),'OPAC-'+today()+'.html')
 }
+
+
+// A narrow interface keeps IndexedDB and circulation rules shared with the React views.
+window.library={
+ async downloadFile(b){download(await get(b.id),b.file)},current:()=>state,get,go,save,download,backupBlob,restore,readable,fold,today,idFor,
+ add:()=>edit(''),info:id=>info(lookup(state.books,id)),
+ position:(id,value)=>request(db.transaction('data','readwrite').objectStore('data').put(value,'reading:'+id)),
+}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Không thể bật chế độ ngoại tuyến.'))

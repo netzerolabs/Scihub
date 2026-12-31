@@ -7,3 +7,7 @@ table{width:100%;border-collapse:collapse;text-align:left;margin-top:15px}th,td{
 @media(max-width:1080px){aside{display:none}aside.open{display:flex;top:78px;box-shadow:5px 8px 20px #20204022}.brand{display:none}.body{margin:0}#menu{display:block}}
 @media(max-width:780px){.hero img,header b,kbd{display:none}.hero{padding:20px}.stats,.actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile,.action{padding:10px;font-size:13px;gap:7px}.badge{width:34px;height:34px}.action>svg{display:none}.grid{grid-template-columns:1fr}section{padding:12px}h1{font-size:23px}header{gap:5px}#search{width:65%}dialog{padding:16px}}
 @media print{header,aside,button,dialog .row,#toast,body:has(dialog[open]) .body{display:none!important}.body{margin:0}dialog[open]{position:static;overflow:visible;max-height:none;width:auto}body{background:white}section{overflow:visible}}
+button:disabled{cursor:default;opacity:.55}#toast{pointer-events:none}
+main details{overflow-wrap:anywhere}main summary{cursor:pointer}
+nav button{padding-top:10px;padding-bottom:10px}
+@media(max-width:780px){main .line>input[type=number]{width:64px}main section{min-width:0}}

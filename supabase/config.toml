@@ -1,0 +1,4 @@
+project_id = "scihub"
+[functions.ask]
+# The handler validates the access token via /auth/v1/user, including new signing keys.
+verify_jwt = false
